@@ -1,0 +1,51 @@
+name: AP 3D Daily Video Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Video slot"
+        required: true
+        type: choice
+        options:
+          - pagi
+          - sore
+  schedule:
+    - cron: "0 0 * * *"   # 07:00 WIB
+    - cron: "0 9 * * *"   # 16:00 WIB
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Choose slot
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "VIDEO_SLOT=${{ inputs.slot }}" >> "$GITHUB_ENV"
+          elif [ "$(date -u +%H)" = "00" ]; then
+            echo "VIDEO_SLOT=pagi" >> "$GITHUB_ENV"
+          else
+            echo "VIDEO_SLOT=sore" >> "$GITHUB_ENV"
+          fi
+      - name: Render MP4
+        run: python render.py
+      - name: Save finished video
+        uses: actions/upload-artifact@v4
+        with:
+          name: AP3D-video-${{ github.run_number }}
+          path: output/*.mp4
+          retention-days: 7
