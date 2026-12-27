@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'render_3d.py'
+      - 'make_audio.py'
       - '.github/workflows/test-3d.yml'
 
 permissions:
@@ -20,7 +21,7 @@ jobs:
       - name: Install Blender and graphics runtime
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libgles2
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libgles2 python3-venv fonts-dejavu-core
       - name: Render 3D prototype
         run: |
           blender -b -t 2 --python render_3d.py
@@ -29,6 +30,12 @@ jobs:
           test -d rendered_frames
           test "$(find rendered_frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -gt 0
           ffmpeg -y -framerate 15 -i rendered_frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -movflags +faststart ap3d_3d_test.mp4
+          test -s ap3d_3d_test.mp4
+      - name: Add Indonesian dialogue, subtitles and original music
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip edge-tts
+          .venv/bin/python make_audio.py
           test -s ap3d_3d_test.mp4
       - name: Save 3D test video
         uses: actions/upload-artifact@v4
