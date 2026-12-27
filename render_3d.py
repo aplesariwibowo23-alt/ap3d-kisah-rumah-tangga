@@ -167,3 +167,5 @@ scene.world.color=(0.08,0.08,0.08)
 scene.frame_set(1)
 bpy.ops.render.render(animation=True)
 print("3D_VIDEO_CREATED="+os.path.abspath(OUT))
+
+# Prototype milestone: first articulated 3D scene test.
