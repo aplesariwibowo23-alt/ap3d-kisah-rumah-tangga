@@ -2,6 +2,10 @@ name: AP3D Blender 3D Prototype Test
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'render_3d.py'
+      - '.github/workflows/test-3d.yml'
 
 permissions:
   contents: read
