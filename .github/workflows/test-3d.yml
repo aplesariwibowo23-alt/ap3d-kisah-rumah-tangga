@@ -17,19 +17,23 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Install Blender
+      - name: Install Blender and graphics runtime
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender ffmpeg
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libgles2
       - name: Render 3D prototype
         run: |
           blender -b -t 2 --python render_3d.py
       - name: Encode MP4 from rendered frames
         run: |
+          test -d rendered_frames
+          test "$(find rendered_frames -maxdepth 1 -name 'frame_*.png' | wc -l)" -gt 0
           ffmpeg -y -framerate 15 -i rendered_frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -movflags +faststart ap3d_3d_test.mp4
+          test -s ap3d_3d_test.mp4
       - name: Save 3D test video
         uses: actions/upload-artifact@v4
         with:
           name: AP3D-3D-prototype
           path: ap3d_3d_test.mp4
+          if-no-files-found: error
           retention-days: 7
