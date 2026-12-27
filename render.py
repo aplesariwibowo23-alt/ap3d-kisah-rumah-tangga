@@ -70,10 +70,20 @@ def make_panel(text, speaker, index):
     path=TMP/f"panel_{index}.png"; im.save(path); return path
 
 async def make_voice(text, speaker, index):
-    voice = "id-ID-GadisNeural" if speaker=="female" else "id-ID-ArdiNeural"
-    path=TMP/f"voice_{index}.mp3"
-    await edge_tts.Communicate(text, voice).save(str(path))
-    return path
+    primary = "id-ID-GadisNeural" if speaker=="female" else "id-ID-ArdiNeural"
+    fallback = "id-ID-ArdiNeural" if speaker=="female" else "id-ID-GadisNeural"
+    path = TMP/f"voice_{index}.mp3"
+    last_error = None
+    for voice in (primary, fallback, primary, fallback):
+        try:
+            await edge_tts.Communicate(text, voice).save(str(path))
+            if path.exists() and path.stat().st_size > 1000:
+                return path
+            raise RuntimeError("Audio kosong atau terlalu kecil")
+        except Exception as exc:
+            last_error = exc
+            await asyncio.sleep(3)
+    raise RuntimeError(f"Gagal membuat audio setelah 4 percobaan: {last_error}")
 
 def run(cmd):
     subprocess.run(cmd, check=True)
