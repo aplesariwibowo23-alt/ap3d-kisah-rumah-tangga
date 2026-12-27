@@ -24,6 +24,9 @@ jobs:
       - name: Render 3D prototype
         run: |
           blender -b -t 2 --python render_3d.py
+      - name: Encode MP4 from rendered frames
+        run: |
+          ffmpeg -y -framerate 15 -i rendered_frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -movflags +faststart ap3d_3d_test.mp4
       - name: Save 3D test video
         uses: actions/upload-artifact@v4
         with:
