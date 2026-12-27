@@ -157,15 +157,14 @@ scene.render.resolution_percentage=100
 scene.render.fps=FPS
 scene.frame_start=1
 scene.frame_end=FRAMES
-scene.render.image_settings.file_format="FFMPEG"
-scene.render.ffmpeg.format="MPEG4"
-scene.render.ffmpeg.codec="H264"
-scene.render.ffmpeg.constant_rate_factor="MEDIUM"
-scene.render.filepath=os.path.abspath(OUT)
+frames_dir=os.path.abspath("rendered_frames")
+os.makedirs(frames_dir, exist_ok=True)
+scene.render.image_settings.file_format="PNG"
+scene.render.filepath=os.path.join(frames_dir, "frame_")
 scene.view_settings.view_transform="Standard"
 scene.world.color=(0.08,0.08,0.08)
 scene.frame_set(1)
 bpy.ops.render.render(animation=True)
-print("3D_VIDEO_CREATED="+os.path.abspath(OUT))
+print("3D_FRAMES_CREATED="+frames_dir)
 
 # Prototype milestone: first articulated 3D scene test.
