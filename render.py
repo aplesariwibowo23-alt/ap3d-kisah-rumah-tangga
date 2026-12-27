@@ -26,48 +26,87 @@ def font(size, bold=False):
     return ImageFont.load_default()
 
 def draw_character(draw, x, y, female):
-    # Consistent illustrated couple: ponytail/light-blue dress; curly hair/maroon AP shirt.
-    skin = (235, 184, 145)
+    # Consistent polished 2.5D couple illustration.
+    skin=(238,190,155); outline=(75,55,50)
+    draw.ellipse((x-5,y+265,x+155,y+300),fill=(205,190,174))
     if female:
-        draw.ellipse((x+38,y-20,x+90,y+35), fill=(75,45,30))
-        draw.ellipse((x+35,y,x+105,y+85), fill=skin)
-        draw.ellipse((x+25,y+5,x+52,y+65), fill=(75,45,30))
-        draw.polygon([(x+40,y+80),(x+100,y+80),(x+135,y+220),(x+5,y+220)], fill=(125,190,230))
-        draw.line((x+45,y+220,x+35,y+285), fill=(255,255,255), width=18)
-        draw.line((x+95,y+220,x+110,y+285), fill=(255,255,255), width=18)
+        draw.ellipse((x+82,y+5,x+132,y+105),fill=(91,53,35),outline=outline,width=4)
+        draw.rounded_rectangle((x+43,y+205,x+65,y+285),radius=10,fill=skin)
+        draw.rounded_rectangle((x+91,y+205,x+113,y+285),radius=10,fill=skin)
+        draw.rounded_rectangle((x+26,y+270,x+72,y+294),radius=12,fill=(250,250,248),outline=(120,120,120),width=3)
+        draw.rounded_rectangle((x+87,y+270,x+133,y+294),radius=12,fill=(250,250,248),outline=(120,120,120),width=3)
+        draw.polygon([(x+37,y+85),(x+112,y+85),(x+145,y+235),(x+3,y+235)],fill=(133,194,229),outline=(67,112,143))
+        draw.polygon([(x+37,y+85),(x+72,y+95),(x+51,y+230),(x+3,y+235)],fill=(157,211,239))
+        draw.line((x+74,y+103,x+74,y+225),fill=(112,172,210),width=4)
+        draw.line((x+39,y+105,x+10,y+190),fill=skin,width=18)
+        draw.line((x+111,y+105,x+137,y+185),fill=skin,width=18)
+        draw.rectangle((x+60,y+65,x+91,y+105),fill=skin)
+        draw.ellipse((x+31,y-5,x+116,y+91),fill=skin,outline=outline,width=4)
+        draw.pieslice((x+26,y-20,x+121,y+75),180,355,fill=(91,53,35),outline=outline,width=4)
+        draw.ellipse((x+23,y+17,x+48,y+77),fill=(91,53,35))
+        draw.ellipse((x+39,y+39,x+48,y+48),fill=(55,45,40))
+        draw.ellipse((x+91,y+39,x+100,y+48),fill=(55,45,40))
+        draw.arc((x+58,y+47,x+86,y+72),10,160,fill=(145,65,65),width=4)
+        draw.arc((x+40,y-8,x+102,y+44),195,280,fill=(151,103,75),width=4)
     else:
-        draw.ellipse((x+35,y-18,x+110,y+48), fill=(30,25,25))
-        draw.ellipse((x+40,y,x+105,y+85), fill=skin)
-        for dx in range(0,65,16):
-            draw.ellipse((x+35+dx,y-18,x+58+dx,y+8), fill=(30,25,25))
-        draw.polygon([(x+38,y+80),(x+108,y+80),(x+125,y+220),(x+20,y+220)], fill=(120,45,60))
-        draw.text((x+48,y+130),"AP",font=font(34,True),fill="white")
-        draw.line((x+48,y+220,x+40,y+285), fill=(25,25,25), width=20)
-        draw.line((x+95,y+220,x+108,y+285), fill=(25,25,25), width=20)
+        draw.rounded_rectangle((x+43,y+205,x+68,y+282),radius=9,fill=(35,35,42))
+        draw.rounded_rectangle((x+91,y+205,x+116,y+282),radius=9,fill=(35,35,42))
+        draw.rounded_rectangle((x+25,y+270,x+75,y+296),radius=10,fill=(45,45,50))
+        draw.rounded_rectangle((x+88,y+270,x+138,y+296),radius=10,fill=(45,45,50))
+        draw.polygon([(x+35,y+85),(x+113,y+85),(x+130,y+235),(x+17,y+235)],fill=(130,48,66),outline=outline)
+        draw.polygon([(x+36,y+90),(x+70,y+98),(x+55,y+230),(x+18,y+235)],fill=(153,61,78))
+        draw.line((x+40,y+105,x+8,y+188),fill=skin,width=20)
+        draw.line((x+110,y+105,x+140,y+188),fill=skin,width=20)
+        draw.rectangle((x+62,y+65,x+93,y+105),fill=skin)
+        draw.ellipse((x+31,y-5,x+117,y+92),fill=skin,outline=outline,width=4)
+        for cx,cy,rx in [(38,10,20),(57,-8,22),(80,-13,22),(101,7,20),(112,25,15),(48,27,15)]:
+            draw.ellipse((x+cx-rx//2,y+cy-rx//2,x+cx+rx//2,y+cy+rx//2),fill=(37,31,30),outline=outline,width=3)
+        draw.ellipse((x+48,y+40,x+57,y+49),fill=(45,38,35))
+        draw.ellipse((x+91,y+40,x+100,y+49),fill=(45,38,35))
+        draw.arc((x+64,y+48,x+91,y+72),10,160,fill=(145,65,65),width=4)
+        draw.rounded_rectangle((x+55,y+124,x+99,y+168),radius=8,fill=(111,35,54))
+        draw.text((x+62,y+132),"AP",font=font(27,True),fill=(255,245,230))
 
 def make_panel(text, speaker, index):
-    im = Image.new("RGB",(W,H),(248,239,224))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((45,55,W-45,H-55), radius=55, fill=(255,250,242), outline=(180,145,120), width=8)
-    d.text((85,100),"KISAH RUMAH TANGGA",font=font(42,True),fill=(105,55,60))
-    d.text((85,165),"AP 3D",font=font(30,True),fill=(120,80,70))
-    # simple home setting
-    d.rectangle((85,600,995,1150), fill=(238,225,205))
-    d.rectangle((120,680,420,930), fill=(190,220,230), outline=(120,150,160), width=10)
-    d.line((270,680,270,930), fill=(120,150,160), width=8)
-    d.line((120,805,420,805), fill=(120,150,160), width=8)
-    draw_character(d, 340, 800, True)
-    draw_character(d, 610, 800, False)
-    d.rounded_rectangle((85,1250,995,1770), radius=45, fill=(255,255,255), outline=(190,160,140), width=5)
-    label = "DIA" if speaker=="female" else "AP"
-    d.text((130,1300),label,font=font(38,True),fill=(130,65,75))
-    lines = textwrap.wrap(text, width=27)
-    y=1380
+    # Warm illustrated home interior with layered depth and consistent branding.
+    im=Image.new("RGB",(W,H))
+    px=im.load()
+    top=(250,235,218); bottom=(224,210,194)
+    for yy in range(H):
+        t=yy/(H-1)
+        col=tuple(int(top[k]*(1-t)+bottom[k]*t) for k in range(3))
+        for xx in range(W): px[xx,yy]=col
+    d=ImageDraw.Draw(im)
+    d.rounded_rectangle((38,45,W-38,H-45),radius=58,fill=(255,250,243),outline=(164,126,102),width=7)
+    d.rounded_rectangle((78,83,1002,225),radius=32,fill=(111,55,65))
+    d.text((112,112),"KISAH RUMAH TANGGA",font=font(42,True),fill=(255,246,232))
+    d.text((114,170),"AP 3D  •  CERITA SEHARI-HARI",font=font(25,True),fill=(239,211,190))
+    d.rounded_rectangle((88,285,992,1190),radius=30,fill=(241,226,205))
+    d.rectangle((89,1010,991,1188),fill=(202,174,147))
+    d.rectangle((125,375,405,690),fill=(157,197,207),outline=(116,91,77),width=12)
+    d.line((265,382,265,683),fill=(248,241,222),width=10)
+    d.line((132,530,398,530),fill=(248,241,222),width=10)
+    d.rectangle((105,355,145,720),fill=(171,105,93))
+    d.rectangle((385,355,425,720),fill=(171,105,93))
+    d.rounded_rectangle((560,830,930,1090),radius=45,fill=(174,126,104),outline=(124,83,69),width=6)
+    d.rounded_rectangle((585,855,755,1005),radius=28,fill=(205,158,129))
+    d.rounded_rectangle((770,855,900,1005),radius=28,fill=(205,158,129))
+    draw_character(d,350,760,True)
+    draw_character(d,620,760,False)
+    d.rounded_rectangle((82,1240,998,1770),radius=42,fill=(255,255,255),outline=(187,151,126),width=5)
+    speaker_name="DIA" if speaker=="female" else "AP"
+    accent=(82,142,179) if speaker=="female" else (137,54,70)
+    d.rounded_rectangle((118,1280,320,1350),radius=24,fill=accent)
+    d.text((153,1292),speaker_name,font=font(35,True),fill=(255,255,255))
+    lines=textwrap.wrap(text,width=28)
+    y=1400
     for line in lines:
-        d.text((130,y),line,font=font(48,True),fill=(45,45,45),stroke_width=0)
-        y += 70
-    d.text((85,1810),"Cerita sederhana, makna untuk bersama.",font=font(24),fill=(120,100,90))
-    path=TMP/f"panel_{index}.png"; im.save(path); return path
+        d.text((130,y),line,font=font(47,True),fill=(48,43,41))
+        y+=72
+    d.text((90,1810),"Cerita sederhana, makna untuk bersama.",font=font(24),fill=(111,82,69))
+    path=TMP/f"panel_{index}.png"
+    im.save(path)
+    return path
 
 async def make_voice(text, speaker, index):
     primary = "id-ID-GadisNeural" if speaker=="female" else "id-ID-ArdiNeural"
