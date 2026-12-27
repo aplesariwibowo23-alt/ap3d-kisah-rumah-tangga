@@ -1,0 +1,28 @@
+name: AP3D Blender 3D Prototype Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-3d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+      - name: Render 3D prototype
+        run: |
+          blender -b -t 2 --python render_3d.py
+      - name: Save 3D test video
+        uses: actions/upload-artifact@v4
+        with:
+          name: AP3D-3D-prototype
+          path: ap3d_3d_test.mp4
+          retention-days: 7
