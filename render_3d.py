@@ -125,15 +125,15 @@ make_character("DIA", -1.15, True)
 make_character("AP", 1.15, False)
 
 # Dialogue header and subtitle plaque as scene geometry
-cube("Title plaque",(0,-1.55,5.55),(8.4,0.12,0.72),maroon,0.12)
-bpy.ops.object.text_add(location=(-3.72,-1.63,5.43), rotation=(math.radians(90),0,0))
+cube("Title plaque",(0,-1.55,5.55),(4.45,0.12,0.58),maroon,0.12)
+bpy.ops.object.text_add(location=(0,-1.63,5.43), rotation=(math.radians(90),0,0))
 title=bpy.context.object; title.name="Series title"; title.data.body="KISAH RUMAH TANGGA  |  AP 3D"
-title.data.size=0.38; title.data.extrude=0.002; title.data.materials.append(white)
+title.data.size=0.19; title.data.align_x="CENTER"; title.data.extrude=0.002; title.data.materials.append(white)
 
 # Camera, orthographic for a clean vertical composition
 bpy.ops.object.camera_add(location=(0,-14,5.1))
 cam=bpy.context.object; cam.name="Portrait camera"; point_camera(cam,(0,0,2.7))
-cam.data.type="ORTHO"; cam.data.ortho_scale=8.7
+cam.data.type="ORTHO"; cam.data.ortho_scale=9.2
 bpy.context.scene.camera=cam
 
 # Studio lights
