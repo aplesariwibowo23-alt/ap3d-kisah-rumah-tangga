@@ -1,4 +1,4 @@
-import asyncio, datetime, os, subprocess, textwrap
+import asyncio, datetime, os, subprocess, textwrap, math, wave, struct
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 import edge_tts
@@ -25,7 +25,8 @@ def font(size, bold=False):
         if Path(p).exists(): return ImageFont.truetype(p, size)
     return ImageFont.load_default()
 
-def draw_character(draw, x, y, female):
+def draw_character(draw, x, y, female, pose=0):
+    pose = pose % 3
     # Consistent polished 2.5D couple illustration.
     skin=(238,190,155); outline=(75,55,50)
     draw.ellipse((x-5,y+265,x+155,y+300),fill=(205,190,174))
@@ -38,8 +39,12 @@ def draw_character(draw, x, y, female):
         draw.polygon([(x+37,y+85),(x+112,y+85),(x+145,y+235),(x+3,y+235)],fill=(133,194,229),outline=(67,112,143))
         draw.polygon([(x+37,y+85),(x+72,y+95),(x+51,y+230),(x+3,y+235)],fill=(157,211,239))
         draw.line((x+74,y+103,x+74,y+225),fill=(112,172,210),width=4)
-        draw.line((x+39,y+105,x+10,y+190),fill=skin,width=18)
-        draw.line((x+111,y+105,x+137,y+185),fill=skin,width=18)
+        arm_poses = [((10,190),(137,185)), ((0,160),(150,150)), ((18,180),(125,145))]
+        left_hand, right_hand = arm_poses[pose]
+        draw.line((x+39,y+105,x+left_hand[0],y+left_hand[1]),fill=skin,width=20)
+        draw.ellipse((x+left_hand[0]-10,y+left_hand[1]-10,x+left_hand[0]+10,y+left_hand[1]+10),fill=skin)
+        draw.line((x+111,y+105,x+right_hand[0],y+right_hand[1]),fill=skin,width=20)
+        draw.ellipse((x+right_hand[0]-10,y+right_hand[1]-10,x+right_hand[0]+10,y+right_hand[1]+10),fill=skin)
         draw.rectangle((x+60,y+65,x+91,y+105),fill=skin)
         draw.ellipse((x+31,y-5,x+116,y+91),fill=skin,outline=outline,width=4)
         draw.pieslice((x+26,y-20,x+121,y+75),180,355,fill=(91,53,35),outline=outline,width=4)
@@ -55,8 +60,12 @@ def draw_character(draw, x, y, female):
         draw.rounded_rectangle((x+88,y+270,x+138,y+296),radius=10,fill=(45,45,50))
         draw.polygon([(x+35,y+85),(x+113,y+85),(x+130,y+235),(x+17,y+235)],fill=(130,48,66),outline=outline)
         draw.polygon([(x+36,y+90),(x+70,y+98),(x+55,y+230),(x+18,y+235)],fill=(153,61,78))
-        draw.line((x+40,y+105,x+8,y+188),fill=skin,width=20)
-        draw.line((x+110,y+105,x+140,y+188),fill=skin,width=20)
+        arm_poses = [((8,188),(140,188)), ((-4,150),(150,155)), ((15,175),(126,145))]
+        left_hand, right_hand = arm_poses[pose]
+        draw.line((x+40,y+105,x+left_hand[0],y+left_hand[1]),fill=skin,width=22)
+        draw.ellipse((x+left_hand[0]-11,y+left_hand[1]-11,x+left_hand[0]+11,y+left_hand[1]+11),fill=skin)
+        draw.line((x+110,y+105,x+right_hand[0],y+right_hand[1]),fill=skin,width=22)
+        draw.ellipse((x+right_hand[0]-11,y+right_hand[1]-11,x+right_hand[0]+11,y+right_hand[1]+11),fill=skin)
         draw.rectangle((x+62,y+65,x+93,y+105),fill=skin)
         draw.ellipse((x+31,y-5,x+117,y+92),fill=skin,outline=outline,width=4)
         for cx,cy,rx in [(38,10,20),(57,-8,22),(80,-13,22),(101,7,20),(112,25,15),(48,27,15)]:
@@ -91,8 +100,8 @@ def make_panel(text, speaker, index):
     d.rounded_rectangle((560,830,930,1090),radius=45,fill=(174,126,104),outline=(124,83,69),width=6)
     d.rounded_rectangle((585,855,755,1005),radius=28,fill=(205,158,129))
     d.rounded_rectangle((770,855,900,1005),radius=28,fill=(205,158,129))
-    draw_character(d,350,760,True)
-    draw_character(d,620,760,False)
+    draw_character(d,350,760,True,index)
+    draw_character(d,620,760,False,index)
     d.rounded_rectangle((82,1240,998,1770),radius=42,fill=(255,255,255),outline=(187,151,126),width=5)
     speaker_name="DIA" if speaker=="female" else "AP"
     accent=(82,142,179) if speaker=="female" else (137,54,70)
@@ -138,7 +147,8 @@ def main():
         voice=asyncio.run(make_voice(line,speaker,i))
         clip=TMP/f"clip_{i}.mp4"
         # Each illustrated panel gets a gentle zoom, voice, and a 10-second scene duration.
-        vf="zoompan=z='min(zoom+0.0006,1.035)':d=300:s=1080x1920:fps=30,format=yuv420p"
+        direction = "1" if i % 2 == 0 else "-1"
+        vf=f"zoompan=z='min(zoom+0.0009,1.055)':x='iw/2-(iw/zoom/2)+{direction}*on*0.12':y='ih/2-(ih/zoom/2)':d=300:s=1080x1920:fps=30,format=yuv420p"
         run(["ffmpeg","-y","-loop","1","-i",str(panel),"-i",str(voice),"-vf",vf,"-af","apad=pad_dur=10","-t","10","-r","30","-c:v","libx264","-preset","ultrafast","-c:a","aac","-b:a","128k","-shortest",str(clip)])
         clips.append(clip)
     concat=TMP/"concat.txt"
@@ -146,6 +156,30 @@ def main():
     stamp=now.strftime("%Y%m%d") + "_" + slot
     target=OUT/f"AP3D_{stamp}.mp4"
     run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(concat),"-c","copy","-movflags","+faststart",str(target)])
+
+    # Original gentle instrumental generated locally; no paid or downloaded music.
+    music = TMP/"ap3d_music.wav"
+    sample_rate, duration = 24000, 30
+    notes = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23]
+    with wave.open(str(music), "w") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(sample_rate)
+        frames = bytearray()
+        for n in range(sample_rate * duration):
+            t = n / sample_rate
+            freq = notes[int(t / 3.75) % len(notes)]
+            fade = min(1.0, t / 1.5, (duration - t) / 2.0)
+            value = math.sin(2 * math.pi * freq * t) * 0.55 + math.sin(2 * math.pi * freq * 0.5 * t) * 0.25
+            frames.extend(struct.pack("<h", int(32767 * 0.10 * max(0, fade) * value)))
+        wav.writeframes(frames)
+
+    mixed = TMP/"final_with_music.mp4"
+    run(["ffmpeg","-y","-i",str(target),"-i",str(music),
+         "-filter_complex","[1:a]volume=0.18[bg];[0:a][bg]amix=inputs=2:duration=first:dropout_transition=2[a]",
+         "-map","0:v:0","-map","[a]","-c:v","copy","-c:a","aac","-b:a","160k",
+         "-shortest","-movflags","+faststart",str(mixed)])
+    mixed.replace(target)
     print(f"VIDEO_CREATED={target}")
 
 if __name__=="__main__":
